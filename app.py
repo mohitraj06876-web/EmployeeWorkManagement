@@ -11,11 +11,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.environ.get("DATA_DIR", BASE_DIR)
-os.makedirs(DATA_DIR, exist_ok=True)
-
-DB_PATH = os.path.join(DATA_DIR, "employee_work.db")
-UPLOAD_DIR = os.path.join(DATA_DIR, "uploads")
+DB_PATH = os.path.join(BASE_DIR, "employee_work.db")
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 app = Flask(__name__)
@@ -84,26 +81,6 @@ def init_db():
     );
     """)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-   owner = conn.execute("SELECT id FROM users WHERE username='owner'").fetchone()
-if not owner:
-    conn.execute(
-        """INSERT INTO users
-        (username,password_hash,full_name,employee_id,role,created_at)
-        VALUES (?,?,?,?,?,?)""",
-        ("owner", generate_password_hash("owner123"),
-         "Owner", "OWNER001", "owner", now)
-    )
-
-worker = conn.execute("SELECT id FROM users WHERE username='worker1'").fetchone()
-if not worker:
-    conn.execute(
-        """INSERT INTO users
-        (username,password_hash,full_name,employee_id,role,created_at)
-        VALUES (?,?,?,?,?,?)""",
-        ("worker1", generate_password_hash("worker123"),
-         "Demo Worker", "EMP001", "worker", now)
-    )
 
     conn.commit()
     conn.close()
@@ -235,10 +212,7 @@ LOGIN_HTML = """
 <input name="password" type="password" required>
 <button type="submit">Login</button>
 </form>
-<div class="small">
-Demo Owner: <b>owner</b> / <b>owner123</b><br>
-Demo Worker: <b>worker1</b> / <b>worker123</b>
-</div>
+
 </div>
 """
 
@@ -737,6 +711,4 @@ def too_large(_):
 init_db()
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", "5000"))
-    host = os.environ.get("HOST", "127.0.0.1")
-    app.run(host=host, port=port, debug=False)
+    app.run(host="127.0.0.1", port=5000, debug=True)
