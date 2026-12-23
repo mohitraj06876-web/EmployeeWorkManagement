@@ -82,6 +82,26 @@ def init_db():
     """)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+    # Create the real Owner account automatically if no Owner exists.
+    # These credentials are NOT displayed on the login page.
+    owner = conn.execute(
+        "SELECT id FROM users WHERE username=?", ("owner",)
+    ).fetchone()
+    if not owner:
+        conn.execute(
+            """INSERT INTO users
+            (username, password_hash, full_name, employee_id, role, active, created_at)
+            VALUES (?, ?, ?, ?, ?, 1, ?)""",
+            (
+                "owner",
+                generate_password_hash("Owner@2026"),
+                "Owner / Foreman",
+                "OWNER001",
+                "owner",
+                now
+            )
+        )
+
     conn.commit()
     conn.close()
 
