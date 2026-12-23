@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: employee-work-management
+    runtime: python
+    plan: 0.5c-512mb
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: SECRET_KEY
+        generateValue: true
+    disk:
+      name: employee-data
+      mountPath: /var/data
+      sizeGB: 1
