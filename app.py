@@ -85,25 +85,25 @@ def init_db():
     """)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    owner = conn.execute("SELECT id FROM users WHERE username='owner'").fetchone()
-    if not owner:
-        conn.execute(
-            """INSERT INTO users
-            (username,password_hash,full_name,employee_id,role,created_at)
-            VALUES (?,?,?,?,?,?)""",
-            ("owner", generate_password_hash("owner123"),
-             "Owner", "OWNER001", "owner", now)
-        )
+   owner = conn.execute("SELECT id FROM users WHERE username='owner'").fetchone()
+if not owner:
+    conn.execute(
+        """INSERT INTO users
+        (username,password_hash,full_name,employee_id,role,created_at)
+        VALUES (?,?,?,?,?,?)""",
+        ("owner", generate_password_hash("owner123"),
+         "Owner", "OWNER001", "owner", now)
+    )
 
-    worker = conn.execute("SELECT id FROM users WHERE username='worker1'").fetchone()
-    if not worker:
-        conn.execute(
-            """INSERT INTO users
-            (username,password_hash,full_name,employee_id,role,created_at)
-            VALUES (?,?,?,?,?,?)""",
-            ("worker1", generate_password_hash("worker123"),
-             "Demo Worker", "EMP001", "worker", now)
-        )
+worker = conn.execute("SELECT id FROM users WHERE username='worker1'").fetchone()
+if not worker:
+    conn.execute(
+        """INSERT INTO users
+        (username,password_hash,full_name,employee_id,role,created_at)
+        VALUES (?,?,?,?,?,?)""",
+        ("worker1", generate_password_hash("worker123"),
+         "Demo Worker", "EMP001", "worker", now)
+    )
 
     conn.commit()
     conn.close()
